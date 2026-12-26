@@ -1,0 +1,36 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if eq .Kind "term" }}#{{ partial "tag-name.html" . }} | {{ else if not .IsHome }}{{ with .Title }}{{ . }} | {{ end }}{{ end }}{{ site.Title }}</title>
+<meta name="robots" content="{{ cond hugo.IsProduction "index, follow" "noindex, nofollow" }}">
+{{- with .Description | default site.Params.description }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+{{- /* Stylesheet: theme, then sober syntax colours for light and dark mode */}}
+{{- $light := resources.Get "css/syntax-light.css" | resources.ExecuteAsTemplate "css/syntax-light.css" . }}
+{{- $dark := resources.Get "css/syntax-dark.css" | resources.ExecuteAsTemplate "css/syntax-dark.css" . }}
+{{- $syntax := printf "@media (prefers-color-scheme: light) {\n%s\n}\n@media (prefers-color-scheme: dark) {\n%s\n}\n" $light.Content $dark.Content | resources.FromString "css/syntax.css" }}
+{{- $css := slice (resources.Get "css/main.css") $syntax | resources.Concat "css/main.css" }}
+{{- if hugo.IsProduction }}{{ $css = $css | minify | fingerprint }}{{ end }}
+{{- /* The regular face is needed on every page: fetch it with the CSS */}}
+<link rel="preload" href="{{ "fonts/ibm-plex-mono-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ $css.RelPermalink }}"{{ with $css.Data.Integrity }} integrity="{{ . }}"{{ end }}>
+<style>
+  /* Translated labels used by CSS generated content (figure captions) */
+  {{- $clean := `["\\<>]` }}
+  {{ printf `:root { --label-figure: "%s"; --label-colon: "%s"; }` (replaceRE $clean "" (T "figure")) (replaceRE $clean "" (T "colon")) | safeCSS }}
+</style>
+{{- with site.Params.favicon }}
+<link rel="icon" href="{{ . | relURL }}">
+{{- end }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">
+{{- end }}
+{{- /* Search: home page only, and only when the JSON index is generated */}}
+{{- if and .IsHome (.OutputFormats.Get "json") }}
+{{- /* Runs before the page is drawn, so the search frame appears at once;
+  the search script itself loads afterwards (defer). */}}
+<script>document.documentElement.classList.add("js")</script>
+{{- $js := resources.Get "js/search.js" | js.Build (dict "minify" hugo.IsProduction "format" "iife" "target" "es2018") }}
+{{- if hugo.IsProduction }}{{ $js = $js | fingerprint }}{{ end }}
+<script defer src="{{ $js.RelPermalink }}"{{ with $js.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
+{{- end }}

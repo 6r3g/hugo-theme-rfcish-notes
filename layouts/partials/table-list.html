@@ -1,0 +1,25 @@
+{{- /* Table of notes: title, then tags (or description). Input: page collection */ -}}
+{{- $key := T "headerTitle" }}
+{{- $value := cond (site.Params.showDescriptioninHome | default false) (T "headerDescription") (T "headerTags") }}
+{{- with site.Params.headers }}{{ with .key }}{{ $key = . }}{{ end }}{{ with .value }}{{ $value = . }}{{ end }}{{ end }}
+<div class="table-wrap">
+<table class="index-table notes-list">
+  <thead>
+    <tr><th scope="col">{{ $key }}</th><th scope="col">{{ $value }}</th></tr>
+  </thead>
+  <tbody id="index-body">
+    {{- range . }}
+    <tr>
+      <td><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a></td>
+      <td>
+        {{- if site.Params.showDescriptioninHome }}
+        <span class="desc">{{ .Description }}</span>
+        {{- else }}
+        {{- partial "tags.html" (dict "tags" (.GetTerms "tags")) }}
+        {{- end }}
+      </td>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
+</div>

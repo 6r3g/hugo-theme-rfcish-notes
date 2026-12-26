@@ -1,0 +1,39 @@
+{{- /* Categories of the site, for the home page and the search index.
+  Returns a dict:
+    items    the categories: key, name, count, page (nil for "other"),
+             checked (shown by default); "other" holds the notes without
+             a category and comes last
+    defaults keys of the categories shown by default
+    filtered true when some categories are hidden by default
+  A category's key is its name in URL form ("Windows events" ->
+  "windows-events"); "other" is reserved for the notes without one.
+  Shown by default: params.defaultCategories (names, or "other"); every
+  category when it is not set. */ -}}
+{{- $items := slice -}}
+{{- $all := slice -}}
+{{- with site.Taxonomies.categories -}}
+  {{- range .Alphabetical -}}
+    {{- $key := partial "category-key.html" .Page -}}
+    {{- $all = $all | append $key -}}
+    {{- $items = $items | append (dict "key" $key "name" (partial "tag-name.html" .Page) "count" .Count "page" .Page) -}}
+  {{- end -}}
+{{- end -}}
+{{- $other := 0 -}}
+{{- range site.RegularPages -}}
+  {{- if not (.GetTerms "categories") }}{{ $other = add $other 1 }}{{ end -}}
+{{- end -}}
+{{- if and $items (gt $other 0) -}}
+  {{- $all = $all | append "other" -}}
+  {{- $items = $items | append (dict "key" "other" "name" (T "categoryOther") "count" $other "page" nil) -}}
+{{- end -}}
+{{- $defaults := slice -}}
+{{- range site.Params.defaultCategories -}}
+  {{- $key := cond (eq (lower .) "other") "other" (urlize (lower .)) -}}
+  {{- if in $all $key }}{{ $defaults = $defaults | append $key }}{{ end -}}
+{{- end -}}
+{{- if not $defaults }}{{ $defaults = $all }}{{ end -}}
+{{- $checked := slice -}}
+{{- range $items -}}
+  {{- $checked = $checked | append (merge . (dict "checked" (in $defaults .key))) -}}
+{{- end -}}
+{{- return dict "items" $checked "defaults" $defaults "filtered" (lt (len $defaults) (len $all)) -}}

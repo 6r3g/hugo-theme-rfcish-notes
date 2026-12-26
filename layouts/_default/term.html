@@ -1,0 +1,9 @@
+{{- define "main" }}
+{{- /* One tag ("#tag") or category, its description
+  (content/tags/<tag>/_index.md), its notes */}}
+<h1 class="note-title">{{ if ne .Data.Plural "categories" }}#{{ end }}{{ partial "tag-name.html" . }}</h1>
+{{- with .Content }}
+<div class="term-intro">{{ . }}</div>
+{{- end }}
+{{- partial "table-list.html" .Pages.ByTitle }}
+{{- end }}

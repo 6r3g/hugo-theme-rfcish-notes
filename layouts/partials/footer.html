@@ -1,0 +1,16 @@
+{{- /* Same footer as RFCish: theme credit (RFCish-notes) (params.ShowThemeInfo) and copyright */ -}}
+<footer>
+  <div>
+    <div>
+      <br>
+      {{- if site.Params.ShowThemeInfo }}
+      <span class="theme-info">
+        {{ T "poweredBy" }} <a href="https://gohugo.io/">Hugo</a> {{ T "with" }} <a href="https://github.com/6r3g/hugo-theme-rfcish-notes">RFCish-notes</a>
+      </span>
+      {{- end }}
+      {{- with site.Copyright }}
+      <span class="copyright">{{ . | markdownify }} </span>
+      {{- end }}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,42 @@
+{{- /* Search field and categories. Shown as soon as the page is drawn when
+  JavaScript is available (class "js" set in <head>), hidden otherwise, so a
+  reader without JavaScript never sees a field or boxes that do nothing: the
+  table, the category links and the tag pages still give access to every
+  note. Input: dict (page, categories: result of partial "categories.html"). */ -}}
+{{- $notes := len site.RegularPages }}
+{{- $tags := len site.Taxonomies.tags }}
+{{- $cats := .categories }}
+<div class="search">
+  <label for="search">{{ T "searchLabel" }}</label>
+  <input id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+    placeholder="{{ T "searchPlaceholder" (dict "Notes" $notes "Tags" $tags) }}"
+    data-index="{{ "index.json" | relURL }}"
+    data-description="{{ if site.Params.showDescriptioninHome }}true{{ else }}false{{ end }}"
+    data-none="{{ T "searchNone" }}"
+    data-no-category="{{ T "categoriesNone" }}"
+    data-elsewhere="{{ T "searchElsewhere" }}">
+</div>
+{{- with $cats.items }}
+{{- /* Folded like a callout: one line saying what is checked, the boxes
+  on click. search.js keeps the line up to date. */}}
+{{- $checked := where . "checked" true }}
+<details class="categories" id="categories-box">
+<summary><strong>{{ T "categoriesLabel" }}</strong> <span class="categories-summary" id="categories-summary"
+  data-all="{{ T "categoriesAll" }}" data-none="{{ T "categoriesNoneShort" }}">
+  {{- partial "categories-summary.html" (dict "checked" $checked "total" (len .)) -}}
+</span></summary>
+<fieldset id="categories" data-default="{{ delimit $cats.defaults " " }}">
+  <legend>{{ T "categoriesLabel" }}</legend>
+  {{- /* Checks or clears every box; drawn "[-]" when only some are checked */}}
+  <label><input type="checkbox" class="all"{{ if eq (len $checked) (len .) }} checked{{ end }}><span>{{ T "categoriesAllBox" }} ({{ len site.RegularPages }})</span></label>
+  {{- range . }}
+  <label><input type="checkbox" value="{{ .key }}" data-name="{{ .name }}"{{ if .checked }} checked{{ end }}><span>{{ .name }} ({{ .count }})</span></label>
+  {{- end }}
+</fieldset>
+</details>
+{{- /* Without JavaScript: links to the category pages instead of boxes */}}
+<p class="category-links">{{ T "categoriesLabel" }}
+  {{- range $i, $c := . }}{{ if $c.page }}{{ if $i }},{{ end }} <a href="{{ $c.page.RelPermalink }}">{{ $c.name }}</a> ({{ $c.count }}){{ end }}{{ end }}
+</p>
+{{- end }}
+<p class="search-status" id="search-status" role="status" aria-live="polite" hidden></p>

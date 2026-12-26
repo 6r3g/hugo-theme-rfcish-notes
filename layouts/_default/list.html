@@ -1,0 +1,8 @@
+{{- define "main" }}
+{{- /* Section page: its title and text, then its notes */}}
+<h1 class="note-title">{{ .Title }}</h1>
+{{- with .Content }}
+<div class="term-intro">{{ . }}</div>
+{{- end }}
+{{- partial "table-list.html" .RegularPages.ByTitle }}
+{{- end }}

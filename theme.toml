@@ -1,0 +1,21 @@
+name = "RFCish Notes"
+license = "MIT"
+licenselink = "https://github.com/adityatelange/hugo-index/blob/main/LICENSE"
+description = "Hugo theme for quick notes and tips: hugo-index with the plain-text RFC look of RFCish"
+homepage = "https://github.com/6r3g/hugo-theme-rfcish-notes"
+tags = ["notes", "index", "minimal", "monospace", "rfc", "dark mode", "search"]
+features = ["table of notes", "search", "dark mode", "numbered figures"]
+min_version = "0.158.0"
+
+[author]
+  name = "6r3g"
+
+[original]
+  name = "Index"
+  homepage = "https://github.com/adityatelange/hugo-index"
+  repo = "https://github.com/adityatelange/hugo-index"
+
+[module]
+  [module.hugoVersion]
+    extended = false
+    min = "0.158.0"

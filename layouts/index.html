@@ -1,0 +1,19 @@
+{{- define "main" }}
+{{- with .Content }}
+<div class="intro">{{ . }}</div>
+{{- end }}
+{{- partial "tags-list.html" . }}
+{{- $cats := partial "categories.html" . }}
+{{- partial "searchbox.html" (dict "page" . "categories" $cats) }}
+{{- /* Only the notes of the categories shown by default are in the page;
+  search.js adds the others, from the search index, when they are checked. */}}
+{{- $pages := site.RegularPages.ByTitle }}
+{{- if $cats.filtered }}
+  {{- $shown := slice }}
+  {{- range $pages }}
+    {{- if intersect (partial "note-categories.html" .) $cats.defaults }}{{ $shown = $shown | append . }}{{ end }}
+  {{- end }}
+  {{- $pages = $shown }}
+{{- end }}
+{{- partial "table-list.html" $pages }}
+{{- end }}

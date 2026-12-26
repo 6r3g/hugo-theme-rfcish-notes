@@ -1,0 +1,48 @@
+baseURL = "https://example.org/"
+locale = "en-US"
+title = "Notes"
+theme = "../.."
+enableInlineShortcodes = true
+copyright = "© 2026"
+
+[params]
+  description = "Quick notes and tips, in the spirit of GTFOBins and RFCs."
+  ShowThemeInfo = true             # "Powered by Hugo with RFCish-notes" in the footer
+  # titleIcon = "index.png"        # small image before the site title
+  # showDescriptioninHome = true   # description instead of tags in the table
+  # hideAllTagsinHome = true       # no tag list on the home page
+  imageMaxWidth = 1440             # wider images of assets/img are resized (WebP)
+  # toc = true                     # table of contents in every note (or toc: true per note)
+  defaultCategories = ["Git", "Shell"]  # Debug and Hugo are behind their checkboxes
+  # marginNoteInd = "*"            # marker of margin notes (default "*")
+  # [params.headers]               # column titles (default: from i18n)
+  #   key = "Title"
+  #   value = "Tags"
+
+[markup]
+  [markup.highlight]
+    noClasses = false              # the theme brings its own syntax colours
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.goldmark.parser]
+    # Lets render-image.html turn standalone images into numbered figures
+    wrapStandAloneImageWithinParagraph = false
+  [markup.goldmark.extensions.extras.mark]
+    enable = true                  # ==highlight==, as in Obsidian
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"         # optional: checkboxes under the search field
+
+[permalinks]
+  tags = "/tags/:slug/"
+  categories = "/categories/:slug/"
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]   # JSON: index for the search field
+
+[menus]
+  [[menus.main]]
+    name = "tags"
+    pageRef = "/tags"
+    weight = 1

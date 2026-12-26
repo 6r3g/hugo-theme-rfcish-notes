@@ -1,0 +1,12 @@
+{{- /* Summary of the checked categories: "Shell, Other (2/15)", at most
+  three names, "all (15/15)" or "none (0/15)". Same rules in search.js.
+  Input: dict (checked: list of categories, total). */ -}}
+{{- $n := len .checked -}}
+{{- $names := "" -}}
+{{- if eq $n .total }}{{ $names = T "categoriesAll" -}}
+{{- else if eq $n 0 }}{{ $names = T "categoriesNoneShort" -}}
+{{- else -}}
+  {{- $list := slice }}{{ range first 3 .checked }}{{ $list = $list | append .name }}{{ end -}}
+  {{- $names = delimit $list ", " }}{{ if gt $n 3 }}{{ $names = print $names "…" }}{{ end -}}
+{{- end -}}
+{{- printf "%s (%d/%d)" $names $n .total -}}

@@ -1,0 +1,6 @@
+{{- /* All tags of the site, on the home page */ -}}
+{{- if not site.Params.hideAllTagsinHome }}
+{{- $tags := slice }}
+{{- range site.Taxonomies.tags }}{{ $tags = $tags | append .Page }}{{ end }}
+{{ partial "tags.html" (dict "tags" $tags "class" "all-tags") }}
+{{- end }}

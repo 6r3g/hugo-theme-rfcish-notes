@@ -1,0 +1,5 @@
+{{- /* Keys of the categories of a note, or ["other"] when it has none. */ -}}
+{{- $keys := slice -}}
+{{- range .GetTerms "categories" }}{{ $keys = $keys | append (partial "category-key.html" .) }}{{ end -}}
+{{- if not $keys }}{{ $keys = slice "other" }}{{ end -}}
+{{- return $keys -}}

@@ -1,0 +1,3 @@
+{{- /* Key of a category, from its page: its name in URL form
+  ("Windows events" -> "windows-events"). */ -}}
+{{- return urlize (lower (partial "tag-name.html" .)) -}}

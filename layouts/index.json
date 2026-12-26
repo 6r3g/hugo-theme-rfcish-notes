@@ -1,0 +1,11 @@
+{{- /* Search index for search.js: title, tags, categories (keys),
+  description and URL of every note, in the order of the table */ -}}
+{{- $index := slice -}}
+{{- range site.RegularPages.ByTitle -}}
+  {{- $tags := slice -}}
+  {{- range .GetTerms "tags" -}}
+    {{- $tags = $tags | append (dict "title" (partial "tag-name.html" .) "permalink" .RelPermalink) -}}
+  {{- end -}}
+  {{- $index = $index | append (dict "title" .Title "tags" $tags "categories" (partial "note-categories.html" .) "description" .Description "permalink" .RelPermalink) -}}
+{{- end -}}
+{{- $index | jsonify -}}

@@ -1,0 +1,14 @@
+{{- define "main" }}
+{{- /* Note: title, tags, then the content (numbered sections, figures...) */}}
+<h1 class="note-title">{{ .Title }}</h1>
+{{- partial "tags.html" (dict "tags" (.GetTerms "tags") "class" "note-tags") }}
+<div class="content">
+  {{- /* Table of contents: toc: true in the front matter, or for every note
+     with toc = true under [params] */}}
+  {{- if or .Params.toc site.Params.toc }}
+  {{ partial "rfc-toc.html" . }}
+  {{- end }}
+  {{- /* Footnotes get a section title */}}
+  {{ replaceRE `<div class="footnotes" role="doc-endnotes">\s*<hr>` (printf `<div class="footnotes" role="doc-endnotes"><h2 class="nocount" id="footnotes">%s</h2>` (T "footnotes")) .Content | safeHTML -}}
+</div>
+{{- end }}
