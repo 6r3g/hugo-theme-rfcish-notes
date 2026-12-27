@@ -10,7 +10,7 @@ Usage:
     python3 tools/make-ascii-frame.py FONT [CSS]
 
     FONT  the regular face of the new font (.ttf, .otf, .woff or .woff2)
-    CSS   the stylesheet to update (default: static/css/main.css)
+    CSS   the stylesheet to update (default: assets/css/main.css)
 
 Requires fontTools (and brotli for .woff2 files):
     pip install fonttools brotli
@@ -24,6 +24,12 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 CODE_LINE_HEIGHT = 1.4          # line-height of code blocks in main.css
+# The SVG keeps the font coordinates in its viewBox but is declared SCALE
+# times smaller: a corner of the frame is about 1ch x 1lh on screen, so a
+# declared size of 1/10 of the font units is still twice the pixels of a
+# 3x phone screen. Declared at full size (1800 x 4200), the image made
+# Safari on iOS draw hundreds of megabytes and close long pages.
+SCALE = 10
 COLOURS = ("#595959", "#a8a8a8")  # frame colour in light and dark mode
 
 
@@ -53,8 +59,11 @@ def frame(font_path):
         ("+", 0, 0), ("+", 2, 0), ("+", 0, 2), ("+", 2, 2),
         ("-", 1, 0), ("-", 1, 2), ("|", 0, 1), ("|", 2, 1)])
 
+    def num(v):
+        return f"{v:g}"
+
     def uri(colour):
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{3 * adv}" height="{3 * cell}" '
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{num(3 * adv / SCALE)}" height="{num(3 * cell / SCALE)}" '
                f'viewBox="0 0 {3 * adv} {3 * cell}"><path fill="{colour}" d="{path}"/></svg>')
         quoted = urllib.parse.quote(svg, safe=" =:/,;'").replace("%22", "'")
         return f'url("data:image/svg+xml,{quoted}")'
@@ -66,7 +75,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     font_path = sys.argv[1]
-    css_path = sys.argv[2] if len(sys.argv) == 3 else "static/css/main.css"
+    css_path = sys.argv[2] if len(sys.argv) == 3 else "assets/css/main.css"
     adv, cell, light, dark = frame(font_path)
 
     css = open(css_path, encoding="utf-8").read()
@@ -74,8 +83,8 @@ def main():
                            lambda m: m.group(1) + light + ";", css, count=1)
     css, n_dark = re.subn(r'(\n\t\t--ascii-frame: )url\("data:[^)]*"\);',
                           lambda m: m.group(1) + dark + ";", css, count=1)
-    css, n_slice = re.subn(r"(var\(--ascii-frame\)) \d+ \d+ round",
-                           rf"\1 {cell} {adv} round", css)
+    css, n_slice = re.subn(r"(var\(--ascii-frame\)) [\d.]+ [\d.]+ round",
+                           rf"\1 {cell / SCALE:g} {adv / SCALE:g} round", css)
     css = re.sub(r"\(\d+ units = 1ch\)", f"({adv} units = 1ch)", css)
     css = re.sub(r"\(\d+ units = 1\.4em\)", f"({cell} units = 1.4em)", css)
     if not (n_light and n_dark and n_slice):
